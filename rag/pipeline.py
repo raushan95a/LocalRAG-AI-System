@@ -44,9 +44,21 @@ class RagPipeline:
     def remove_pdf(self, name: str) -> None:
         self.store.remove_source(name)
 
-    def retrieve(self, question: str) -> list[SearchResult]:
-        query = self.embedder.embed([question])[0]
-        return self.store.search(query, self.settings.top_k)
+    def retrieve(self, query: str) -> list[SearchResult]:
+        vector = self.embedder.embed([query])[0]
+        return self.store.search(vector, self.settings.top_k)
+
+    @staticmethod
+    def search_query(question: str, history: list[dict], max_followup_words: int = 8) -> str:
+        """
+        Text used for retrieval. Short follow-ups such as "explain that simpler"
+        carry no topic of their own, so they are searched together with the
+        previous question.
+        """
+        previous = [m["content"] for m in history if m["role"] == "user"]
+        if previous and len(question.split()) <= max_followup_words:
+            return f"{previous[-1]} {question}"
+        return question
 
     def answer(self, question: str, history: list[dict]) -> tuple[Iterator[str], list[SearchResult]]:
         """
@@ -56,7 +68,7 @@ class RagPipeline:
         few turns are included so follow-ups like "explain that more" work.
         Returns (token stream, retrieved passages).
         """
-        results = self.retrieve(question)
+        results = self.retrieve(self.search_query(question, history))
 
         recent = history[-2 * self.settings.history_turns:] if self.settings.history_turns else []
         user_msg = f"Context:\n{format_context(results)}\n\nQuestion: {question}"
