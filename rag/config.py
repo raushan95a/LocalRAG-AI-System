@@ -7,6 +7,11 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+# huggingface_hub only reads HF_TOKEN; accept the LangChain-style name too
+_token = os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACEHUB_ACCESS_TOKEN") or os.getenv("HUGGINGFACEHUB_API_TOKEN")
+if _token:
+    os.environ["HF_TOKEN"] = _token.strip().strip("\"'")
+
 
 def _env_bool(name: str, default: bool) -> bool:
     return os.getenv(name, str(default)).strip().lower() in ("1", "true", "yes")
