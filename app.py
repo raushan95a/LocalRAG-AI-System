@@ -52,37 +52,44 @@ with st.sidebar:
     if "pipeline" not in st.session_state:
         st.session_state.pipeline = RagPipeline(settings, embedder, llm)
         st.session_state.indexed = {}   # file name -> chunk count
+        st.session_state.failed = {}    # file name -> error message (not retried)
         st.session_state.messages = []  # chat history, each may carry "sources"
     pipeline: RagPipeline = st.session_state.pipeline
 
     uploads = st.file_uploader("Upload PDFs", type=["pdf"], accept_multiple_files=True)
     uploaded_names = {u.name for u in uploads or []}
 
-    # Index newly added files
+    # Index newly added files (a file that failed once is not retried on every rerun)
     for up in uploads or []:
-        if up.name not in st.session_state.indexed:
-            with st.spinner(f"Indexing {up.name}…"):
-                try:
-                    count = index_upload(pipeline, up)
-                except Exception as exc:  # corrupt or encrypted PDF
-                    st.error(f"Could not read {up.name}: {exc}")
-                    continue
-            if count == 0:
-                st.warning(f"No text found in {up.name} (scanned image PDF?).")
-            st.session_state.indexed[up.name] = count
+        if up.name in st.session_state.indexed or up.name in st.session_state.failed:
+            continue
+        with st.spinner(f"Indexing {up.name}…"):
+            try:
+                st.session_state.indexed[up.name] = index_upload(pipeline, up)
+            except Exception as exc:  # corrupt or encrypted PDF
+                st.session_state.failed[up.name] = str(exc)
 
     # Forget files the user removed from the uploader
     for name in list(st.session_state.indexed):
         if name not in uploaded_names:
             pipeline.remove_pdf(name)
             del st.session_state.indexed[name]
+    for name in list(st.session_state.failed):
+        if name not in uploaded_names:
+            del st.session_state.failed[name]
+
+    for name, error in st.session_state.failed.items():
+        st.error(f"Could not read {name}: {error}")
+    for name, count in st.session_state.indexed.items():
+        if count == 0:
+            st.warning(f"No text found in {name} (scanned image PDF?).")
 
     if st.session_state.indexed:
         st.subheader("Indexed")
         for name, count in st.session_state.indexed.items():
             st.markdown(f"- {name} · {count} chunks")
 
-    if st.button("Clear chat", use_container_width=True):
+    if st.button("Clear chat", width="stretch"):
         st.session_state.messages = []
         st.rerun()
 

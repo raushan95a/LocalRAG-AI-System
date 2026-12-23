@@ -42,9 +42,5 @@ class VectorStore:
         top = top[np.argsort(-scores[top])]
         return [SearchResult(self.chunks[i], float(scores[i])) for i in top]
 
-    @property
-    def sources(self) -> list[str]:
-        return list(dict.fromkeys(c.source for c in self.chunks))
-
     def __len__(self) -> int:
         return len(self.chunks)
