@@ -12,6 +12,7 @@ No cloud APIs. No subscriptions. Your documents never leave your machine.
 [![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![HuggingFace](https://img.shields.io/badge/🤗-Transformers-FFD21E)](https://huggingface.co/docs/transformers)
 [![Model](https://img.shields.io/badge/LLM-Qwen3--4B--Instruct-7C3AED)](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 </div>
 
@@ -69,7 +70,7 @@ streamlit run app.py
 
 Open **http://localhost:8501**, upload a PDF and start asking.
 
-> ⏳ **First run:** Qwen3-4B (about 8 GB) and MiniLM (about 90 MB) are downloaded once into `~/.cache/huggingface`. Later starts take seconds.
+> ⏳ **First run:** Qwen3-4B (about 8 GB) and MiniLM (about 90 MB) are downloaded once into `~/.cache/huggingface`. Later starts load the models in about 20 seconds.
 
 ---
 
@@ -78,7 +79,7 @@ Open **http://localhost:8501**, upload a PDF and start asking.
 ```mermaid
 flowchart LR
     A[📄 PDF] --> B[Extract & clean text]
-    B --> C[Split into overlapping<br>200-word chunks + page no.]
+    B --> C[Split into overlapping<br>150-word chunks + page no.]
     C --> D[MiniLM embeddings<br>384-dim vectors]
     D --> E[(Vector store<br>numpy)]
     Q[❓ Question] --> F[Embed question]
@@ -88,9 +89,9 @@ flowchart LR
     G --> H[💬 Streamed answer<br>with citations]
 ```
 
-1. **Load:** text is extracted from each page, cleaned, and split into overlapping chunks. Each chunk remembers its page number.
+1. **Load:** text is extracted from each page, cleaned, and split into overlapping 150-word chunks (sized to fit the embedder's 256-token limit). Each chunk remembers its page number.
 2. **Embed:** each chunk becomes a 384-dimensional vector using `all-MiniLM-L6-v2`.
-3. **Retrieve:** your question is embedded the same way, and the 5 most similar chunks are found by cosine similarity.
+3. **Retrieve:** your question is embedded the same way, and the 5 most similar chunks are found by cosine similarity. Short follow-ups such as "why?" are searched together with the previous question.
 4. **Generate:** Qwen3 receives the numbered chunks plus your question, answers only from them, and cites the chunks it used.
 
 ---
@@ -178,6 +179,12 @@ Install PyTorch built for CUDA 12.8 or newer: `pip install torch --index-url htt
 - [ ] OCR support for scanned PDFs
 - [ ] Hybrid search (keyword + semantic) with re-ranking
 - [ ] Support for `.docx` and `.txt` files
+
+---
+
+## 📄 License
+
+Released under the [MIT License](LICENSE). Model weights keep their own licenses ([Qwen3](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507): Apache 2.0, [MiniLM](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2): Apache 2.0).
 
 ---
 
