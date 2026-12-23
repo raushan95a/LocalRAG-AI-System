@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets
+.env
+
+# Data
+pdfs/*
+!pdfs/.gitkeep
+index_cache/
+
+# Editors / tools
+.vscode/
+.idea/
+.claude/

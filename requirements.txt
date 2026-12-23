@@ -1,0 +1,10 @@
+# Install PyTorch first, matching your GPU (RTX 50-series needs CUDA 12.8+):
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+torch
+transformers>=4.51
+accelerate
+bitsandbytes
+numpy
+pypdf
+streamlit
+python-dotenv
