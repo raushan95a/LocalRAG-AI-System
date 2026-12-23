@@ -1,1 +1,1 @@
-"""Local PDF question-answering (RAG) package."""
+"""LocalRAG AI System — local PDF question answering."""

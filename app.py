@@ -10,7 +10,7 @@ from rag.embedder import Embedder
 from rag.llm import LocalLLM
 from rag.pipeline import RagPipeline
 
-st.set_page_config(page_title="PDF Chat", page_icon="📚", layout="wide")
+st.set_page_config(page_title="LocalRAG AI System", page_icon="📚", layout="wide")
 
 
 @st.cache_resource(show_spinner=False)
@@ -41,7 +41,7 @@ def show_sources(sources: list[dict]) -> None:
 
 # ---------------------------------------------------------------- sidebar
 with st.sidebar:
-    st.title("📚 PDF Chat")
+    st.title("📚 LocalRAG AI System")
     st.caption("Ask questions about your PDFs. Everything runs on your machine.")
 
     with st.status("Loading models…", expanded=False) as status:
