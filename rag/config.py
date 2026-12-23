@@ -23,9 +23,10 @@ class Settings:
     embed_model: str = os.getenv("EMBED_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
     load_in_4bit: bool = _env_bool("LOAD_IN_4BIT", True)
 
-    # Chunking (measured in words)
-    chunk_size: int = 200
-    chunk_overlap: int = 40
+    # Chunking (measured in words). 150 words ≈ 200 tokens, safely under
+    # the embedder's 256-token limit so no chunk text is cut off.
+    chunk_size: int = 150
+    chunk_overlap: int = 30
 
     # Retrieval
     top_k: int = 5
